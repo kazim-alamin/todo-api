@@ -1,12 +1,8 @@
-import express from "express";
-import { readFile } from "node:fs/promises";
+import app from "./app.js";
 import { pool } from "./db.js";
-
-const app = express();
+import { readFile } from "node:fs/promises";
 
 const PORT = 5000;
-
-app.use(express.json());
 
 async function startServer() {
   try {
