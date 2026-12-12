@@ -1,5 +1,5 @@
 import express from "express";
-import { pool } from "./db.js";
+import profileRoutes from "./modules/profiles/profile.route.js";
 import userRoutes from "./modules/users/user.route.js";
 
 const app = express();
@@ -11,5 +11,6 @@ app.get("/", (req, res) => {
 });
 
 app.use("/users", userRoutes);
+app.use("/profiles", profileRoutes);
 
 export default app;
