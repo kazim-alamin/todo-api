@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { hashPassword } from "../../utils/password.js";
 import {
   deleteUser,
   getAllUsers,
@@ -18,7 +19,9 @@ export const createUser = async (req: Request, res: Response) => {
       return;
     }
 
-    const newUser = await insertUser(name, email, password);
+    const passwordHash = await hashPassword(password);
+
+    const newUser = await insertUser(name, email, passwordHash);
     console.log(newUser);
 
     res.status(201).json({
