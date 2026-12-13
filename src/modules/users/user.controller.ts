@@ -10,7 +10,7 @@ import {
 
 export const createUser = async (req: Request, res: Response) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
     if (!name || !email || !password) {
       res.status(400).json({
@@ -21,8 +21,7 @@ export const createUser = async (req: Request, res: Response) => {
 
     const passwordHash = await hashPassword(password);
 
-    const newUser = await insertUser(name, email, passwordHash);
-    console.log(newUser);
+    const newUser = await insertUser(name, email, passwordHash, role);
 
     res.status(201).json({
       message: "User created successfully",
@@ -39,6 +38,8 @@ export const createUser = async (req: Request, res: Response) => {
 
 export const getUsers = async (req: Request, res: Response) => {
   try {
+    console.log(req);
+
     const users = await getAllUsers();
 
     res.status(200).json({
@@ -71,8 +72,8 @@ export const getUser = async (req: Request, res: Response) => {
 
 export const editUser = async (req: Request, res: Response) => {
   try {
-    const { name, email } = req.body;
-    const user = await updateUser(req.params.id!, name, email);
+    const { name, email, role } = req.body;
+    const user = await updateUser(req.params.id!, name, email, role);
 
     if (!user) {
       res.status(404).json({ message: "User not found" });

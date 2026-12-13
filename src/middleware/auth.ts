@@ -1,9 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
+import { pool } from "../db.js";
 import { verifyAccessToken } from "../utils/token.js";
 
-export const auth = (req: Request, res: Response, next: NextFunction) => {
+export const auth = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    console.log(req.headers);
     const authHeader = req.headers.authorization;
 
     if (!authHeader?.startsWith("Bearer ")) {
@@ -22,17 +22,30 @@ export const auth = (req: Request, res: Response, next: NextFunction) => {
       return;
     }
 
-    const user = verifyAccessToken(token);
+    const decodedUser = verifyAccessToken(token);
 
-    // console.log("Request User:", req.user);
-    // console.log("Authenticated user:", user);
+    // console.log(decodedUser);
 
-    req.user = user;
+    // Check if the user exists in database
+    const user = await pool.query(`SELECT * FROM users WHERE id=$1`, [
+      decodedUser.userId,
+    ]);
+
+    if (user.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+
+      return;
+    }
+
+    req.user = decodedUser;
 
     next();
   } catch {
     res.status(401).json({
-      message: "Invalid or expired token",
+      message: "Something went wrong!",
     });
   }
 };

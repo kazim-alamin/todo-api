@@ -34,7 +34,7 @@ export const login = async (req: Request, res: Response) => {
 
     const accessToken = generateAccessToken({
       userId: user.id,
-      //   role: user.role,
+      role: user.role,
     });
 
     res.status(200).json({
@@ -44,6 +44,7 @@ export const login = async (req: Request, res: Response) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
