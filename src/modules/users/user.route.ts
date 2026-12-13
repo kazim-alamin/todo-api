@@ -10,9 +10,9 @@ import {
 
 const router = Router();
 
-router.post("/", auth, createUser);
-router.get("/", getUsers);
-router.get("/:id", getUser);
+router.post("/", createUser);
+router.get("/", auth, getUsers);
+router.get("/:id", auth, getUser);
 router.put("/:id", editUser);
 router.delete("/:id", removeUser);
 

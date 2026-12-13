@@ -1,5 +1,6 @@
 import express from "express";
 import { logger } from "./middleware/logger.js";
+import authRoutes from "./modules/auth/auth.route.js";
 import profileRoutes from "./modules/profiles/profile.route.js";
 import userRoutes from "./modules/users/user.route.js";
 
@@ -13,6 +14,7 @@ app.get("/", (req, res) => {
   res.send("Welcome to To-Do API!");
 });
 
+app.use("/auth", authRoutes);
 app.use("/users", userRoutes);
 app.use("/profiles", profileRoutes);
 
