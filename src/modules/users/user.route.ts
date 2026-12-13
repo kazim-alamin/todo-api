@@ -10,10 +10,10 @@ import {
 
 const router = Router();
 
-router.post("/", createUser);
+router.post("/", auth, createUser);
 router.get("/", auth, getUsers);
 router.get("/:id", auth, getUser);
-router.put("/:id", editUser);
-router.delete("/:id", removeUser);
+router.put("/:id", auth, editUser);
+router.delete("/:id", auth, removeUser);
 
 export default router;

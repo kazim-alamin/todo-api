@@ -1,3 +1,4 @@
 node_modules/
 dist/
+logger.txt
 .env

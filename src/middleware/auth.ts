@@ -1,12 +1,9 @@
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { verifyAccessToken } from "../utils/token.js";
 
-export const auth = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const auth = (req: Request, res: Response, next: NextFunction) => {
   try {
+    console.log(req.headers);
     const authHeader = req.headers.authorization;
 
     if (!authHeader?.startsWith("Bearer ")) {
@@ -27,7 +24,10 @@ export const auth = (
 
     const user = verifyAccessToken(token);
 
-    console.log("Authenticated user:", user.userId);
+    // console.log("Request User:", req.user);
+    // console.log("Authenticated user:", user);
+
+    req.user = user;
 
     next();
   } catch {
