@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { getRouteParam } from "../../utils/routeParam.js";
 import {
   createProfile,
   getProfileByUserId,
@@ -42,7 +43,16 @@ export const getUserProfile = async (
   res: Response
 ) => {
   try {
-    const profile = await getProfileByUserId(req.params.userId!);
+    const userId = getRouteParam(req.params.userId);
+
+    if (!userId) {
+      res.status(400).json({
+        message: "Invalid user ID",
+      });
+      return;
+    }
+
+    const profile = await getProfileByUserId(userId);
 
     if (!profile) {
       res.status(404).json({

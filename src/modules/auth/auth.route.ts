@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { auth } from "../../middleware/auth.js";
+import { requireAllowedOrigin } from "../../middleware/origin.js";
 import { login, logout, logoutAll, refresh } from "./auth.controller.js";
 
 const router = Router();
 
-router.post("/login", login);
-router.post("/refresh", refresh);
-router.post("/logout", logout);
-router.post("/logout-all", auth, logoutAll);
+router.post("/login", requireAllowedOrigin, login);
+router.post("/refresh", requireAllowedOrigin, refresh);
+router.post("/logout", requireAllowedOrigin, logout);
+router.post("/logout-all", requireAllowedOrigin, auth, logoutAll);
 
 export default router;

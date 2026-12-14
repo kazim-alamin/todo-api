@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { auth } from "../../middleware/auth.js";
-import { authorize } from "../../middleware/authorize.js";
+import {
+  authorize,
+  authorizeUserOrAdmin,
+} from "../../middleware/authorize.js";
+import { getRouteParam } from "../../utils/routeParam.js";
 import {
   createUser,
   editUser,
@@ -13,8 +17,13 @@ const router = Router();
 
 router.post("/", auth, authorize("admin"), createUser);
 router.get("/", auth, authorize("admin"), getUsers);
-router.get("/:id", auth, getUser);
-router.put("/:id", auth, editUser);
-router.delete("/:id", auth, removeUser);
+router.get(
+  "/:id",
+  auth,
+  authorizeUserOrAdmin((req) => getRouteParam(req.params.id)),
+  getUser,
+);
+router.put("/:id", auth, authorize("admin"), editUser);
+router.delete("/:id", auth, authorize("admin"), removeUser);
 
 export default router;

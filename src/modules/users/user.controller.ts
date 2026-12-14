@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { hashPassword } from "../../utils/password.js";
+import { getRouteParam } from "../../utils/routeParam.js";
 import {
   deleteUser,
   getAllUsers,
@@ -38,8 +39,6 @@ export const createUser = async (req: Request, res: Response) => {
 
 export const getUsers = async (req: Request, res: Response) => {
   try {
-    console.log(req);
-
     const users = await getAllUsers();
 
     res.status(200).json({
@@ -57,7 +56,14 @@ export const getUsers = async (req: Request, res: Response) => {
 
 export const getUser = async (req: Request, res: Response) => {
   try {
-    const user = await getUserById(req.params.id!);
+    const id = getRouteParam(req.params.id);
+
+    if (!id) {
+      res.status(400).json({ message: "Invalid user ID" });
+      return;
+    }
+
+    const user = await getUserById(id);
 
     if (!user) {
       res.status(404).json({ message: "User not found" });
@@ -72,8 +78,15 @@ export const getUser = async (req: Request, res: Response) => {
 
 export const editUser = async (req: Request, res: Response) => {
   try {
+    const id = getRouteParam(req.params.id);
+
+    if (!id) {
+      res.status(400).json({ message: "Invalid user ID" });
+      return;
+    }
+
     const { name, email, role } = req.body;
-    const user = await updateUser(req.params.id!, name, email, role);
+    const user = await updateUser(id, name, email, role);
 
     if (!user) {
       res.status(404).json({ message: "User not found" });
@@ -88,7 +101,14 @@ export const editUser = async (req: Request, res: Response) => {
 
 export const removeUser = async (req: Request, res: Response) => {
   try {
-    const user = await deleteUser(req.params.id!);
+    const id = getRouteParam(req.params.id);
+
+    if (!id) {
+      res.status(400).json({ message: "Invalid user ID" });
+      return;
+    }
+
+    const user = await deleteUser(id);
 
     if (!user) {
       res.status(404).json({ message: "User not found" });
