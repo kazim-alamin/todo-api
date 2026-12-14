@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import "dotenv/config";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 
@@ -92,9 +93,13 @@ export const verifyAccessToken = (token: string): AccessTokenPayload => {
 
 // Generate Refresh Token
 export const generateRefreshToken = (payload: { userId: string }) => {
-  return jwt.sign({ ...payload, tokenUse: "refresh" }, refreshSecret, {
-    expiresIn: refreshExpiresIn,
-  });
+  return jwt.sign(
+    { ...payload, tokenUse: "refresh", jti: randomUUID() },
+    refreshSecret,
+    {
+      expiresIn: refreshExpiresIn,
+    },
+  );
 };
 
 // Verify Refresh Token

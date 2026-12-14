@@ -5,12 +5,15 @@ process.env.DATABASE_URL = "postgres://test:test@127.0.0.1:5432/test";
 
 const { pool } = await import("../../db.js");
 const {
+  registerUserAndStoreRefreshToken,
   revokeRefreshTokenFamilyByHash,
   rotateRefreshToken,
 } = await import("./auth.service.js");
 
 const activeUser = {
   id: "user-1",
+  name: "Test User",
+  email: "test@example.com",
   role: "admin",
   is_active: true,
 };
@@ -35,12 +38,26 @@ const installFakeClient = (options?: {
         return { rows: [], rowCount: 0 };
       }
 
-      if (normalizedSql.startsWith("SELECT id, role, is_active")) {
+      if (normalizedSql.startsWith("SELECT id, name, email, role, is_active")) {
         return {
           rows: [
             {
               ...activeUser,
               is_active: options?.inactiveUser ? false : true,
+            },
+          ],
+          rowCount: 1,
+        };
+      }
+
+      if (normalizedSql.startsWith("INSERT INTO users")) {
+        return {
+          rows: [
+            {
+              id: "new-user",
+              name: "New User",
+              email: "new@example.com",
+              role: "user",
             },
           ],
           rowCount: 1,
@@ -79,7 +96,7 @@ const installFakeClient = (options?: {
 
       if (normalizedSql.startsWith("INSERT INTO refresh_tokens")) {
         if (options?.failOnInsert) {
-          throw new Error("replacement insert failed");
+          throw new Error("refresh token insert failed");
         }
 
         return { rows: [], rowCount: 1 };
@@ -111,6 +128,67 @@ const installFakeClient = (options?: {
   };
 };
 
+test("signup stores a regular account and refresh token in one transaction", async () => {
+  const fake = installFakeClient();
+
+  try {
+    const user = await registerUserAndStoreRefreshToken(
+      "new-user",
+      "New User",
+      "new@example.com",
+      "password-hash",
+      "refresh-hash",
+      new Date(Date.now() + 60_000),
+    );
+
+    assert.deepEqual(user, {
+      id: "new-user",
+      name: "New User",
+      email: "new@example.com",
+      role: "user",
+    });
+
+    const userInsertIndex = fake.calls.findIndex((sql) =>
+      sql.startsWith("INSERT INTO users"),
+    );
+    const refreshInsertIndex = fake.calls.findIndex((sql) =>
+      sql.startsWith("INSERT INTO refresh_tokens"),
+    );
+    const commitIndex = fake.calls.indexOf("COMMIT");
+
+    assert.match(fake.calls[userInsertIndex] ?? "", /'user'/);
+    assert.ok(userInsertIndex < refreshInsertIndex);
+    assert.ok(refreshInsertIndex < commitIndex);
+    assert.equal(fake.wasReleased(), true);
+  } finally {
+    fake.restore();
+  }
+});
+
+test("signup rolls back account creation when refresh token storage fails", async () => {
+  const fake = installFakeClient({ failOnInsert: true });
+
+  try {
+    await assert.rejects(
+      registerUserAndStoreRefreshToken(
+        "new-user",
+        "New User",
+        "new@example.com",
+        "password-hash",
+        "refresh-hash",
+        new Date(Date.now() + 60_000),
+      ),
+      /refresh token insert failed/,
+    );
+
+    assert.ok(fake.calls.includes("ROLLBACK"));
+    assert.equal(fake.calls.includes("COMMIT"), false);
+    assert.equal(fake.wasReleased(), true);
+  } finally {
+    fake.restore();
+  }
+});
+
 test("rotation consumes the old token and inserts its replacement before commit", async () => {
   const fake = installFakeClient();
 
@@ -122,7 +200,12 @@ test("rotation consumes the old token and inserts its replacement before commit"
       new Date(Date.now() + 60_000),
     );
 
-    assert.deepEqual(user, { id: "user-1", role: "admin" });
+    assert.deepEqual(user, {
+      id: "user-1",
+      name: "Test User",
+      email: "test@example.com",
+      role: "admin",
+    });
     const revokeIndex = fake.calls.findIndex((sql) =>
       sql.includes("WHERE id = $1"),
     );
@@ -133,7 +216,7 @@ test("rotation consumes the old token and inserts its replacement before commit"
 
     assert.ok(fake.calls.some((sql) => sql.endsWith("FOR UPDATE")));
     const userLockIndex = fake.calls.findIndex((sql) =>
-      sql.startsWith("SELECT id, role, is_active"),
+      sql.startsWith("SELECT id, name, email, role, is_active"),
     );
     const tokenLockIndex = fake.calls.findIndex((sql) =>
       sql.startsWith("SELECT id, user_id, family_id"),
@@ -204,7 +287,7 @@ test("replacement insertion failure rolls back the transaction", async () => {
         "new-hash",
         new Date(Date.now() + 60_000),
       ),
-      /replacement insert failed/,
+      /refresh token insert failed/,
     );
 
     assert.ok(fake.calls.includes("ROLLBACK"));

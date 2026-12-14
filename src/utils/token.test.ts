@@ -18,6 +18,7 @@ test("access and refresh tokens only verify for their intended purpose", () => {
     userId: "user-1",
     role: "admin",
   });
+
   const refreshToken = generateRefreshToken({
     userId: "user-1",
   });
@@ -26,4 +27,13 @@ test("access and refresh tokens only verify for their intended purpose", () => {
   assert.equal(verifyRefreshToken(refreshToken).tokenUse, "refresh");
   assert.throws(() => verifyAccessToken(refreshToken));
   assert.throws(() => verifyRefreshToken(accessToken));
+});
+
+test("refresh token generation produces unique values for immediate rotation", () => {
+  const first = generateRefreshToken({ userId: "user-1" });
+  const second = generateRefreshToken({ userId: "user-1" });
+
+  assert.notEqual(first, second);
+  assert.equal(verifyRefreshToken(first).userId, "user-1");
+  assert.equal(verifyRefreshToken(second).userId, "user-1");
 });

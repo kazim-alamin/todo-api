@@ -37,8 +37,17 @@ interface RefreshTokenRow {
 
 interface ActiveUserRow {
   id: string;
+  name: string;
+  email: string;
   role: string;
   is_active: boolean;
+}
+
+interface RegisteredUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
 }
 
 const withTransaction = async <T>(
@@ -71,6 +80,37 @@ const withTransaction = async <T>(
   }
 };
 
+export const registerUserAndStoreRefreshToken = async (
+  userId: string,
+  name: string,
+  email: string,
+  passwordHash: string,
+  refreshTokenHash: string,
+  refreshTokenExpiresAt: Date,
+) => {
+  return withTransaction(async (client) => {
+    const userResult = await client.query<RegisteredUserRow>(
+      `INSERT INTO users (id, name, email, password_hash, role)
+       VALUES ($1, $2, $3, $4, 'user')
+       RETURNING id, name, email, role`,
+      [userId, name, email, passwordHash],
+    );
+    const user = userResult.rows[0];
+
+    if (!user) {
+      throw new Error("User registration did not return a user");
+    }
+
+    await client.query(
+      `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, $3)`,
+      [user.id, refreshTokenHash, refreshTokenExpiresAt],
+    );
+
+    return user;
+  });
+};
+
 export const rotateRefreshToken = async (
   userId: string,
   oldTokenHash: string,
@@ -79,7 +119,7 @@ export const rotateRefreshToken = async (
 ) => {
   return withTransaction(async (client) => {
     const userResult = await client.query<ActiveUserRow>(
-      `SELECT id, role, is_active
+      `SELECT id, name, email, role, is_active
        FROM users
        WHERE id = $1
        FOR UPDATE`,
@@ -154,6 +194,8 @@ export const rotateRefreshToken = async (
 
     return {
       id: user.id,
+      name: user.name,
+      email: user.email,
       role: user.role,
     };
   });
