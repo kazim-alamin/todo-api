@@ -9,3 +9,12 @@
 2026-12-13T23:39:29.202Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
 2026-12-13T23:40:52.625Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
 2026-12-13T23:41:10.929Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
+2026-12-14T01:11:25.206Z | POST | /auth/login
+2026-12-14T01:54:51.179Z | POST | /auth/login
+2026-12-14T03:41:28.886Z | POST | /auth/login
+2026-12-14T03:42:38.726Z | POST | /users
+2026-12-14T03:42:51.297Z | POST | /users
+2026-12-14T03:43:20.277Z | GET | /users
+2026-12-14T03:43:28.578Z | GET | /users
+2026-12-14T03:43:58.465Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
+2026-12-14T03:44:06.049Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
