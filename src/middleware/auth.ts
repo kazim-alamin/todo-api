@@ -45,7 +45,7 @@ export const auth = async (req: Request, res: Response, next: NextFunction) => {
     next();
   } catch {
     res.status(401).json({
-      message: "Something went wrong!",
+      message: "Invalid or expired token!",
     });
   }
 };

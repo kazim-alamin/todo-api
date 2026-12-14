@@ -1,4 +1,5 @@
 import express from "express";
+import { globalErrorHandler } from "./middleware/globalErrorHandler.js";
 import { logger } from "./middleware/logger.js";
 import authRoutes from "./modules/auth/auth.route.js";
 import profileRoutes from "./modules/profiles/profile.route.js";
@@ -17,5 +18,7 @@ app.get("/", (req, res) => {
 app.use("/auth", authRoutes);
 app.use("/users", userRoutes);
 app.use("/profiles", profileRoutes);
+
+app.use(globalErrorHandler);
 
 export default app;

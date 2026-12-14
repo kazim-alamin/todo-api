@@ -5,3 +5,7 @@
 2026-12-13T23:32:04.825Z | POST | /users
 2026-12-13T23:32:44.250Z | POST | /auth/login
 2026-12-13T23:33:30.811Z | POST | /users
+2026-12-13T23:38:54.776Z | GET | /users
+2026-12-13T23:39:29.202Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
+2026-12-13T23:40:52.625Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
+2026-12-13T23:41:10.929Z | GET | /users/959b0a3a-bbcf-462a-9e07-fb7f2c49fbd3
